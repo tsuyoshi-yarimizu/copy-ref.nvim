@@ -1,0 +1,116 @@
+*copy-ref.txt*	Copy a reference to the current file and line(s)
+
+==============================================================================
+CONTENTS                                                   *copy-ref-contents*
+
+  1. Introduction .................................... |copy-ref-introduction|
+  2. Requirements .................................... |copy-ref-requirements|
+  3. Commands ............................................ |copy-ref-commands|
+  4. Mappings ............................................ |copy-ref-mappings|
+  5. Configuration .................................. |copy-ref-configuration|
+  6. Lua API .................................................. |copy-ref-api|
+
+==============================================================================
+1. INTRODUCTION                                        *copy-ref-introduction*
+                                                                    *copy-ref*
+
+copy-ref copies a reference to the current file and line(s) to the system
+clipboard, so that you can paste it into a chat, an issue or an AI
+assistant.
+
+A reference has one of these forms:
+
+	{path}:{line}		a single line, e.g. `lua/foo/init.lua:12`
+	{path}:{first}-{last}	a range of lines, e.g. `lua/foo/init.lua:3-6`
+
+{path} is relative to the project root: the nearest parent directory that
+contains one of the `root_markers` (`.git` by default), as found by
+|vim.fs.root()|. If no project root is found, {path} is the absolute path
+of the file.
+
+The reference is put into the |quoteplus| register, and a notification is
+shown (see `notify` in |copy-ref-configuration|). If the current buffer has
+no file name, nothing is copied and a warning is shown.
+
+==============================================================================
+2. REQUIREMENTS                                        *copy-ref-requirements*
+
+- Neovim 0.11 or later.
+- A clipboard provider for the |quoteplus| register. See |clipboard|.
+
+==============================================================================
+3. COMMANDS                                                *copy-ref-commands*
+
+:[range]CopyRef                                                     *:CopyRef*
+	Copy a reference to the lines in [range]. Without [range], the cursor
+	line is used. Any |:range| works, for example: >vim
+	    :CopyRef        " cursor line
+	    :3,6CopyRef     " lines 3 to 6
+	    :%CopyRef       " the whole buffer
+	    :'<,'>CopyRef   " the last Visual selection
+<
+	Pressing `:` in Visual mode inserts `'<,'>` for you. See |v_:|.
+
+==============================================================================
+4. MAPPINGS                                                *copy-ref-mappings*
+
+copy-ref does not create any key mappings. Map the |<Plug>| mapping below
+to the keys of your choice.
+
+<Plug>(CopyRef)                                              *<Plug>(CopyRef)*
+	In Normal mode, copy a reference to the cursor line.
+	In Visual mode, copy a reference to the selected lines, then leave
+	Visual mode. Works with |v|, |V| and |CTRL-V|.
+
+	Example: >lua
+	    vim.keymap.set({ "n", "x" }, "<leader>yr", "<Plug>(CopyRef)", {
+	      desc = "Copy file reference",
+	    })
+<
+
+==============================================================================
+5. CONFIGURATION                                      *copy-ref-configuration*
+
+Calling `setup()` is optional. copy-ref works with the defaults below.
+
+copy-ref.setup({opts})                                      *copy-ref.setup()*
+	Merge {opts} with the defaults and use the result. Each call starts
+	from the defaults, not from the previous call. Raises an error if an
+	option has the wrong type.
+
+	Defaults: >lua
+	    require("copy-ref").setup({
+	      -- Show a notification after copying. The warning for a
+	      -- buffer without a file name is always shown.
+	      notify = true,
+
+	      -- Markers of the project root, passed to vim.fs.root().
+	      -- A string or a list of strings.
+	      root_markers = { ".git" },
+	    })
+<
+	With lazy.nvim, put the same table in the `opts` field of the plugin
+	spec instead of calling `setup()` yourself.
+
+==============================================================================
+6. LUA API                                                      *copy-ref-api*
+
+copy-ref.copy({opts})                                        *copy-ref.copy()*
+	Copy a reference, like |:CopyRef|.
+
+	Parameters: ~
+	  - {opts}  (`table?`) Optional fields:
+	            - {first} (`integer?`) First line of the range.
+	            - {last}  (`integer?`) Last line of the range.
+
+	If {first} and {last} are omitted, the selected lines are used when
+	called in Visual mode (e.g. from a mapping), and the cursor line
+	otherwise.
+
+	Example: >lua
+	    -- Copy a reference to lines 10 to 20
+	    require("copy-ref").copy({ first = 10, last = 20 })
+<
+
+==============================================================================
+ vim:tw=78:ts=8:noet:ft=help:norl:
