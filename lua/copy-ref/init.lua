@@ -1,5 +1,10 @@
 local M = {}
 
+---@class copy-ref.Config
+---@field notify? boolean Show a notification after copying.
+---@field root_markers? string|string[] Markers of the project root, passed to vim.fs.root().
+
+---@type copy-ref.Config
 local defaults = {
   notify = true,
   root_markers = { ".git" },
@@ -7,6 +12,11 @@ local defaults = {
 
 local config = vim.deepcopy(defaults)
 
+---@class copy-ref.CopyOpts
+---@field first? integer First line of the range.
+---@field last? integer Last line of the range.
+
+---@param opts copy-ref.CopyOpts
 local function build_ref(opts)
   local filename = vim.api.nvim_buf_get_name(0)
   if filename == "" or vim.bo.buftype ~= "" then
@@ -28,6 +38,8 @@ local function build_ref(opts)
   return path .. ":" .. lines
 end
 
+--- Copy a reference to the current file and line(s) to the clipboard.
+---@param opts? copy-ref.CopyOpts
 function M.copy(opts)
   opts = opts or {}
   local ref = build_ref(opts)
@@ -42,6 +54,8 @@ function M.copy(opts)
   end
 end
 
+--- Override the default configuration.
+---@param opts? copy-ref.Config
 function M.setup(opts)
   local merged = vim.deepcopy(vim.tbl_deep_extend("force", defaults, opts or {}))
   vim.validate("notify", merged.notify, "boolean")
