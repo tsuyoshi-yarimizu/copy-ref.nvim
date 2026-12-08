@@ -7,7 +7,7 @@ local defaults = {
 
 local config = vim.deepcopy(defaults)
 
-local function generate_copy_str()
+local function generate_copy_str(opts)
   local filename = vim.api.nvim_buf_get_name(0)
   if filename == "" then
     return
@@ -18,15 +18,16 @@ local function generate_copy_str()
 
   local v_line = vim.fn.line("v")
   local cursor_line = vim.fn.line(".")
-  local first = math.min(v_line, cursor_line)
-  local last = math.max(v_line, cursor_line)
+  local first = opts.first or math.min(v_line, cursor_line)
+  local last = opts.last == nil or math.max(v_line, cursor_line)
   local display_row_number = first == last and first or first .. "-" .. last
 
   return path .. ":" .. display_row_number
 end
 
-function M.copy()
-  local res = generate_copy_str()
+function M.copy(opts)
+  opts = opts or {}
+  local res = generate_copy_str(opts)
   if res == nil then
     vim.notify("copy-ref: filename empty.", vim.log.levels.WARN)
     return
