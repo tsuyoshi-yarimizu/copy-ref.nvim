@@ -29,8 +29,9 @@ contains one of the `root_markers` (`.git` by default), as found by
 of the file.
 
 The reference is put into the |quoteplus| register, and a notification is
-shown (see `notify` in |copy-ref-configuration|). If the current buffer has
-no file name, nothing is copied and a warning is shown.
+shown (see `notify` in |copy-ref-configuration|). If the current buffer is
+not a file, such as an unnamed buffer, a terminal or a help buffer (its
+|'buftype'| is not empty), nothing is copied and a warning is shown.
 
 ==============================================================================
 2. REQUIREMENTS                                        *copy-ref-requirements*
@@ -81,7 +82,7 @@ copy-ref.setup({opts})                                      *copy-ref.setup()*
 	Defaults: >lua
 	    require("copy-ref").setup({
 	      -- Show a notification after copying. The warning for a
-	      -- buffer without a file name is always shown.
+	      -- buffer that is not a file is always shown.
 	      notify = true,
 
 	      -- Markers of the project root, passed to vim.fs.root().

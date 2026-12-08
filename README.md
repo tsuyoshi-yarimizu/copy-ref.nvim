@@ -70,7 +70,7 @@ Calling `setup()` is optional. These are the defaults:
 ```lua
 require("copy-ref").setup({
   -- Show a notification after copying.
-  -- The warning for a buffer without a file name is always shown.
+  -- The warning for a buffer that is not a file is always shown.
   notify = true,
 
   -- Markers of the project root, passed to vim.fs.root().
