@@ -19,7 +19,7 @@ local function generate_copy_str(opts)
   local v_line = vim.fn.line("v")
   local cursor_line = vim.fn.line(".")
   local first = opts.first or math.min(v_line, cursor_line)
-  local last = opts.last == nil or math.max(v_line, cursor_line)
+  local last = opts.last or math.max(v_line, cursor_line)
   local display_row_number = first == last and first or first .. "-" .. last
 
   return path .. ":" .. display_row_number
