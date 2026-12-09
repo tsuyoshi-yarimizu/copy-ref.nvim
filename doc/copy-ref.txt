@@ -39,6 +39,10 @@ not a file, such as an unnamed buffer, a terminal or a help buffer (its
 - Neovim 0.11 or later.
 - A clipboard provider for the |quoteplus| register. See |clipboard|.
 
+To check these requirements, run |:checkhealth|: >vim
+    :checkhealth copy-ref
+<
+
 ==============================================================================
 3. COMMANDS                                                *copy-ref-commands*
 
