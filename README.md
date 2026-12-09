@@ -18,6 +18,8 @@ chats, issues, code reviews or AI assistants.
 - Neovim 0.11 or later
 - A clipboard provider for the `+` register (see `:h clipboard`)
 
+Run `:checkhealth copy-ref` to check them.
+
 ## Installation
 
 ### [lazy.nvim](https://github.com/folke/lazy.nvim)
